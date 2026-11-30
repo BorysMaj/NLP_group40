@@ -5,3 +5,5 @@ results/
 .env
 presentation/
 *.mjs
+output/
+create_study_guides.py

@@ -56,5 +56,6 @@ evidence("Errors and examples",["error_logistic_intervals","error_slices","per_l
 for cell in cells:
     if cell["cell_type"]=="code":
         compile("".join(cell["source"]),str(path),"exec")
+notebook["cells"]=cells
 path.write_text(json.dumps(notebook,ensure_ascii=False,indent=1)+"\n",encoding="utf-8")
 print("Updated notebook with stored result tables and plots")
