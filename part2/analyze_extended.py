@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.metrics import f1_score
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"part1"))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tutorial1"/"part1"))
 from goemotions_pipeline import load_splits,locate_data,multilabel_metrics
 
 ROOT=Path(__file__).resolve().parent

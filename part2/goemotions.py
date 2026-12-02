@@ -27,7 +27,7 @@ import torch
 from torch import nn
 from torch.nn.utils.rnn import pack_padded_sequence
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "part1"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tutorial1" / "part1"))
 from goemotions_pipeline import (
     dataset_audit, load_splits, locate_data, multilabel_metrics, select_global_threshold,
 )

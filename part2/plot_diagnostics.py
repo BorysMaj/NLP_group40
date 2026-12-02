@@ -90,7 +90,7 @@ plt.close(fig)
 
 # Recheck headline scores on test comments with no exact text match in train or dev.
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "part1"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tutorial1" / "part1"))
 from goemotions_pipeline import load_splits, locate_data, multilabel_metrics
 
 splits, targets, labels = load_splits(locate_data())

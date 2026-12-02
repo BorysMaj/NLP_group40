@@ -23,7 +23,7 @@ from tokenizers.models import BPE
 from tokenizers.pre_tokenizers import Metaspace
 from tokenizers.trainers import BpeTrainer
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "part1"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tutorial1" / "part1"))
 from goemotions_pipeline import load_splits, locate_data, dataset_audit, multilabel_metrics
 from goemotions import read_vectors, PROBES, PROBE_QUERIES
 
