@@ -13,7 +13,17 @@ if [[ -s jobs.tsv ]]; then
     exit 1
 fi
 submitted=()
-trap 'if (("${#submitted[@]}" > 0)); then scancel "${submitted[@]}" || true; fi' ERR
+
+cancel_partial_submission() {
+    if (("${#submitted[@]}" > 0)); then
+        if scancel "${submitted[@]}"; then
+            printf 'Requested cancellation of partially submitted jobs: %s\n' "${submitted[*]}" >&2
+        else
+            printf 'Could not cancel these jobs automatically: %s\n' "${submitted[*]}" >&2
+        fi
+    fi
+}
+trap cancel_partial_submission ERR
 
 submit() {
     local stage=$1 time=$2 dependency=$3 result
@@ -21,11 +31,7 @@ submit() {
     if [[ -n "$dependency" ]]; then
         depends=(--dependency="afterok:$dependency" --kill-on-invalid-dep=yes)
     fi
-    local hold=()
-    if [[ "$stage" == setup ]]; then
-        hold=(--hold)
-    fi
-    if ! result=$(sbatch --parsable "${account[@]}" "${depends[@]}" "${hold[@]}" \
+    if ! result=$(sbatch --parsable "${account[@]}" "${depends[@]}" \
         --partition=gpu_a100 --nodes=1 --ntasks=1 --gpus=1 --cpus-per-task=4 --mem=24G \
         --job-name="nlp3-$stage" --time="$time" \
         --output="$PWD/logs/$stage-%j.log" --chdir="$PWD" \
@@ -56,7 +62,6 @@ repeat5=$job_id
 submit test 02:30:00 "$few:$repeat3:$repeat5"
 test_job=$job_id
 submit robustness 03:00:00 "$test_job"
-scontrol release "$setup"
 trap - ERR
 
 printf '\nResults: %s/part3/results\nLogs: %s/logs\n' "$PWD" "$PWD"
