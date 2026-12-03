@@ -1,5 +1,23 @@
 # GoEmotions Part 3
 
+## Launch the full run on Snellius
+
+From `NLP_group40` on your laptop, run:
+
+```powershell
+python part3/launch_snellius.py
+```
+
+Enter your Snellius username and authenticate in that terminal. You can also pass your username after the script name. If SSH access requires the university network, connect through Eduroam or your university VPN first. Use `--account ACCOUNT` only if you need to choose a Slurm allocation other than your default.
+
+The launcher transfers the tracked Part 3 files, the official GoEmotions splits, and the selected Part 2 baseline artifacts over one SSH connection. It prints a unique Snellius run directory and the submitted job IDs, then exits. The jobs continue without your terminal. The setup job installs CUDA PyTorch and the Python dependencies, pins the Qwen snapshot, and shares the cached environment and model with later runs. It trains and loads a tiny LoRA adapter on an A100 before Slurm releases the full jobs.
+
+Slurm runs the two rank-8 and rank-16 LoRA jobs and the prompt sweep, selects the final settings using dev macro-F1 and micro-F1, and repeats the winning rank with seeds 3 and 5. It then scores the official test set, compares against Part 2, runs the copy-paste stress test, and drafts paraphrases for review. The automation uses nine jobs including setup. Workplace annotation and paraphrase acceptance still require review.
+
+The run directory contains `jobs.tsv`, `logs/`, and `part3/results/`. The final comparison is `part3/results/test/comparison.json`. Use the printed `squeue` command to see active jobs. If your clone lacks the local Part 2 artifacts, locate them with `--baselines PATH`, or use `--skip-baselines` to launch the LLM runs on their own. `--check` validates the upload locally without connecting.
+
+## Manual runs
+
 The group experiments use the official GoEmotions train, dev, and test files and all 28 labels. Start in the repository root with a Python environment that already has CUDA-enabled PyTorch if you are using a GPU. Install the other dependencies with `python -m pip install -r part3/requirements.txt`. Pass `--data PATH` if GoEmotions is outside the repository or its workspace parent. The data folder must contain `train.tsv`, `dev.tsv`, `test.tsv`, and `emotions.txt`.
 
 The course notebooks and scripts document the AG News exercise. The commands below run the group's experiments. Outputs, local models, and adapters live under Git-ignored `part3/results/`.
