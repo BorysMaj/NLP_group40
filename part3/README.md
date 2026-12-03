@@ -10,7 +10,9 @@ python part3/launch_snellius.py
 
 Enter your Snellius username and authenticate in that terminal. You can also pass your username after the script name. If SSH access requires the university network, connect through Eduroam or your university VPN first. Use `--account ACCOUNT` only if you need to choose a Slurm allocation other than your default.
 
-The launcher transfers the tracked Part 3 files, the official GoEmotions splits, and the selected Part 2 baseline artifacts over one SSH connection. It prints a unique Snellius run directory and the submitted job IDs, then exits. The jobs continue without your terminal. The setup job installs CUDA PyTorch and the Python dependencies, pins the Qwen snapshot, and shares the cached environment and model with later runs. Slurm starts the dependent jobs automatically once setup has trained and loaded a tiny LoRA adapter on an A100.
+The launcher transfers the tracked Part 3 files, the official GoEmotions splits, and the selected Part 2 baseline artifacts over one SSH connection. It prints a unique Snellius run directory and the submitted job IDs, then exits. The jobs continue without your terminal.
+
+The setup job follows the environment steps in the [NLP1 Snellius guide](https://docs.google.com/document/d/18Ql8Hv-ibAGCTBvqmPVSaXBNNBSl1mtnpT8tIyoRPZM/edit). It creates a virtual environment, upgrades pip from PyPI, and installs the Part 3 requirements. It uses the official CUDA 12.4 PyTorch wheel for the loaded Python version and resolves its dependencies from PyPI. It also pins the Qwen snapshot and caches the environment and model for later runs. Slurm starts the dependent jobs automatically once setup has trained and loaded a tiny LoRA adapter on an A100.
 
 Slurm runs the two rank-8 and rank-16 LoRA jobs and the prompt sweep, selects the final settings using dev macro-F1 and micro-F1, and repeats the winning rank with seeds 3 and 5. It then scores the official test set, compares against Part 2, runs the copy-paste stress test, and drafts paraphrases for review. The automation uses nine jobs including setup. Workplace annotation and paraphrase acceptance still require review.
 

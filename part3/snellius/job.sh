@@ -6,7 +6,7 @@ stage=$1
 revision=7ae557604adf67be50417f59c2c2f167def9a775
 cache="${PWD%/*}/shared"
 mkdir -p "$cache"
-environment="$cache/venv-cu124-$(sha256sum part3/requirements.txt | cut -c1-16)"
+environment="$cache/venv-pip-cu124-$(sha256sum part3/requirements.txt | cut -c1-16)"
 model="$cache/qwen-$revision"
 export HF_HOME="$cache/huggingface"
 export HF_HUB_DISABLE_XET=1
@@ -46,10 +46,13 @@ if [[ "$stage" == setup ]]; then
     if [[ ! -f "$environment/ready" ]]; then
         choose_python
         python3 -m venv "$environment"
-        "$environment/bin/python" -m pip install --retries 2 \
-            --index-url https://download.pytorch.org/whl/cu124 torch==2.6.0
-        "$environment/bin/python" -m pip install --retries 2 -r part3/requirements.txt
-        "$environment/bin/python" -m pip check
+        python="$environment/bin/python"
+        "$python" -m pip --isolated install --retries 2 --index-url https://pypi.org/simple --upgrade pip
+        python_tag=$("$python" -c 'import sys; print(f"cp{sys.version_info.major}{sys.version_info.minor}")')
+        torch_wheel="https://download.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-${python_tag}-${python_tag}-linux_x86_64.whl"
+        "$python" -m pip --isolated install --retries 2 --index-url https://pypi.org/simple \
+            --only-binary=:all: "$torch_wheel" -r part3/requirements.txt
+        "$python" -m pip check
         touch "$environment/ready"
     fi
     load_python_modules
