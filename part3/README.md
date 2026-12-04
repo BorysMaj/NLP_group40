@@ -18,6 +18,8 @@ Slurm runs the two rank-8 and rank-16 LoRA jobs and the prompt sweep, selects th
 
 The run directory contains `jobs.tsv`, `logs/`, and `part3/results/`. The final comparison is `part3/results/test/comparison.json`. Use the printed `squeue` command to see active jobs. If your clone lacks the local Part 2 artifacts, locate them with `--baselines PATH`, or use `--skip-baselines` to launch the LLM runs on their own. `--check` validates the upload locally without connecting.
 
+After the jobs finish, run `python part3/download_snellius.py YOUR_USERNAME` on your laptop. It downloads the most recent run with a test comparison into `part3/results/snellius/`. Use `--run RUN_ID` to select an earlier run.
+
 ## Manual runs
 
 The group experiments use the official GoEmotions train, dev, and test files and all 28 labels. Start in the repository root with a Python environment that already has CUDA-enabled PyTorch if you are using a GPU. Install the other dependencies with `python -m pip install -r part3/requirements.txt`. Pass `--data PATH` if GoEmotions is outside the repository or its workspace parent. The data folder must contain `train.tsv`, `dev.tsv`, `test.tsv`, and `emotions.txt`.
